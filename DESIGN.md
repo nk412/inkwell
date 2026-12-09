@@ -5,6 +5,7 @@ A calm, editorial style for self-contained HTML pages. One ink on a pale ground,
 This file is the entry point. It is short on purpose: read it, then use the builder. The builder supplies all CSS, scripts, icons and page chrome, so never write or copy them by hand.
 
 Live specimen of every component: https://claude.ai/artifact/4GktYTSLJWj6YFDHRDUeUv
+Guide for developers and agents, with a live specimen: https://nk412.github.io/inkwell/ (agents: start at https://nk412.github.io/inkwell/llms.txt)
 
 ---
 
@@ -163,3 +164,4 @@ Vanilla Python 3.8 or later; nothing to install. The built page loads fonts from
 | `templates/*.src.html` | Page-type starters used by `build.py new` |
 | `assets/` | `css/`, `js/`, `icons.svg`, `skeleton.html`. The builder reads these; edit them only to change the system |
 | `build.py` | The builder |
+| `site/` | The guide on GitHub Pages: `index.src.html` and `build_site.py`, which also publishes `llms.txt`, the markdown files and `inkwell.zip` |
