@@ -1,0 +1,698 @@
+<!--
+title: Inkwell
+lede: A calm, editorial design system for self-contained HTML pages, and a builder that writes them.
+  This guide is built with it, for the developers and the agents who make pages with it.
+meta: Design system · Guide
+date: today
+-->
+
+<style>
+  /* Paths: two ways into the guide, side by side from 760px. Hairlines, no boxes. */
+  .paths { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2rem; margin: 2rem 0 0.5rem; }
+  .path { padding-top: 1rem; border-top: 1px solid var(--rule-strong); }
+  .path h3, .path .h4 { margin: 0.5rem 0; font-size: 1.25rem; }
+  .path ul { margin-bottom: 0; }
+  .path p:last-child { margin-bottom: 0; }
+  @media (max-width: 760px) { .paths { grid-template-columns: 1fr; } }
+
+  /* Specimen labels: each live specimen names the snippet that prints its markup */
+  .demo {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem;
+    margin: 2.25rem 0 1rem; padding-bottom: 0.45rem; border-bottom: 1px solid var(--rule);
+  }
+
+  /* Voices and scale. Component size: a wider label column, so the sizes fit on one line */
+  .voice-structure { font-family: var(--font-display); font-weight: 500; color: var(--ink); }
+  .voice-commentary { font-style: italic; color: var(--muted); }
+  .scale .specimen { grid-template-columns: 9rem 1fr; align-items: center; }
+  .scale dd > * { margin: 0; }
+  @media (max-width: 600px) { .scale .specimen { grid-template-columns: 1fr; gap: 0.3rem; } }
+
+  /* Swatches. Specimen: the palette is the content here, so the signal and categorical colours
+     appear as fills, each beside its name and its job in words. */
+  .swatches {
+    list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 1.25rem 1rem; margin: 1.25rem 0 0; padding: 0;
+  }
+  .swatch { display: grid; align-content: start; gap: 0.1rem; margin: 0; padding: 0; }
+  .swatch-chip { height: 3.25rem; margin-bottom: 0.45rem; border: 1px solid var(--rule); border-radius: 3px; }
+  .swatch-name { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); min-height: 1.1rem; }
+  .swatch-role { font-size: 0.82rem; line-height: 1.45; color: var(--muted); }
+  .swatch-role .sig { font-size: 1em; }
+
+  /* Icons, in a hairline grid with their names */
+  .icon-grid {
+    list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    column-gap: 1rem; margin: 1.25rem 0 0; padding: 0;
+  }
+  .icon-grid li { display: flex; align-items: center; gap: 0.65rem; margin: 0; padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }
+  .icon-grid .icon { width: 1.35rem; height: 1.35rem; color: var(--ink); }
+
+  /* Component size: long text wraps in these tables, so they fit without scrolling sideways */
+  #compTable td:last-child { white-space: normal; }
+  .wrap-cells th, .wrap-cells td { white-space: normal; vertical-align: top; }
+  .wrap-cells code, .wrap-cells .nw { white-space: nowrap; }
+
+  /* Component size: room for the longest page type in the bar labels */
+  #typeBars .bar-row { grid-template-columns: 5.25rem 1fr 4rem; }
+
+  /* The brief wraps, so it reads in full without scrolling sideways */
+  #brief, #cb-out { white-space: pre-wrap; word-break: break-word; }
+  .split-output pre { margin: 0.6rem 0 0; }
+</style>
+
+<section class="section" id="start">
+  <h2>Start here</h2>
+  <p>Inkwell is a design system for single-file HTML pages: notes, reports, guides, dashboards, forms and small tools. It uses one ink on a warm pale ground, three typefaces with one job each, and colour only where status needs it.</p>
+  <p>It comes with a builder. You write the content of a page, and <code>build.py</code> writes everything else: the stylesheet, scripts, icons, masthead, contents and theme toggle. It hands back one self-contained file. This page was made that way.</p>
+
+  <div class="paths wide">
+    <div class="path">
+      <p class="spaced-label">For developers</p>
+      <h3>Make and change pages by hand</h3>
+      <p>Install the toolkit, learn the four steps and the front matter, then pick components from the specimen and the catalogue.</p>
+      <p><a href="#developers">Read the developer guide</a></p>
+    </div>
+    <div class="path">
+      <p class="spaced-label">For agents</p>
+      <h3>Make pages for someone else</h3>
+      <p>Paste the brief into the agent’s instructions, or point it at <a href="llms.txt">llms.txt</a>. Every file it needs is plain markdown at a stable address.</p>
+      <p><a href="#agents">Read the agent guide</a></p>
+    </div>
+  </div>
+
+  <h3>Four steps, for people and agents alike</h3>
+  <ol class="steps">
+    <li><span class="step-title">Scaffold</span><span class="step-body">Start a page source from the closest of eight page types with <code>build.py new</code>.</span></li>
+    <li><span class="step-title">Write</span><span class="step-body">Fill it with sections and components. <code>build.py snippet NAME</code> prints the exact markup for each one.</span></li>
+    <li><span class="step-title">Build</span><span class="step-body"><code>build.py page.src.html</code> writes <code>page.html</code> and lists any warnings. Fix them and build again.</span></li>
+    <li><span class="step-title">Check</span><span class="step-body">Look at the page 390px and 1400px wide, in light and dark, then deliver the one file.</span></li>
+  </ol>
+</section>
+
+<section class="section" id="developers">
+  <h2>For developers</h2>
+  <p>The builder runs on Python 3.8 or later and needs nothing else installed. A built page loads its fonts from Google Fonts, plus Prism or Mermaid from a CDN when it uses them. Everything else is inline.</p>
+
+  <h3>Install</h3>
+  <p>Keep the toolkit in <code>~/inkwell</code>. The commands on this page assume that folder.</p>
+  <div class="code-tabs">
+    <div class="code-bar">
+      <div role="tablist" aria-label="Ways to install">
+        <button type="button" role="tab" id="tab-git" aria-controls="panel-git" aria-selected="true">git</button>
+        <button type="button" role="tab" id="tab-zip" aria-controls="panel-zip" aria-selected="false" tabindex="-1">zip</button>
+      </div>
+      <button type="button" class="btn btn-text btn-sm" data-copy>Copy</button>
+    </div>
+    <div role="tabpanel" id="panel-git" aria-labelledby="tab-git" tabindex="0"><pre><code>git clone @@REPO@@ ~/inkwell</code></pre></div>
+    <div role="tabpanel" id="panel-zip" aria-labelledby="tab-zip" tabindex="0" hidden><pre><code>curl -LO @@BASE@@/inkwell.zip
+unzip inkwell.zip -d ~</code></pre></div>
+  </div>
+
+  <h3>Your first page</h3>
+  <p>Scaffold a report, print the markup for the components you need, write the content, then build. The source holds only front matter and sections.</p>
+  <div class="code-tabs">
+    <div class="code-bar">
+      <div role="tablist" aria-label="First page">
+        <button type="button" role="tab" id="tab-cmd" aria-controls="panel-cmd" aria-selected="true">commands</button>
+        <button type="button" role="tab" id="tab-src" aria-controls="panel-src" aria-selected="false" tabindex="-1">report.src.html</button>
+        <button type="button" role="tab" id="tab-out" aria-controls="panel-out" aria-selected="false" tabindex="-1">build output</button>
+      </div>
+      <button type="button" class="btn btn-text btn-sm" data-copy>Copy</button>
+    </div>
+    <div role="tabpanel" id="panel-cmd" aria-labelledby="tab-cmd" tabindex="0"><pre><code>python3 ~/inkwell/build.py new report.src.html --type report --title "Quarterly report"
+python3 ~/inkwell/build.py snippet table timeline
+python3 ~/inkwell/build.py report.src.html</code></pre></div>
+    <div role="tabpanel" id="panel-src" aria-labelledby="tab-src" tabindex="0" hidden><pre><code class="language-markup">&lt;!--
+title: Quarterly report
+lede: What the report covers and what it found.
+meta: Report · Draft
+date: today
+--&gt;
+
+&lt;section class="section"&gt;
+  &lt;h2&gt;Summary&lt;/h2&gt;
+  &lt;p&gt;The finding in two or three sentences.&lt;/p&gt;
+  &lt;p class="pullquote"&gt;The one line worth remembering.&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;script&gt;
+  // Page script runs after the component scripts, with their helpers in scope
+&lt;/script&gt;</code></pre></div>
+    <div role="tabpanel" id="panel-out" aria-labelledby="tab-out" tabindex="0" hidden><pre><code>built report.html · 32 KB · sections 4 · layout column · rail on · modules core, longform · scripts none · icons 3
+  unused core CSS left out: Quotes, Code, Disclosure, Forms, Buttons, Media, Steps, Comparison table, Code diff, Alerts, Wide layout</code></pre></div>
+  </div>
+
+  <h3>Make the commands</h3>
+  <p>Choose a page type and a title to get the three commands for it, including the snippets that type usually needs.</p>
+  <div class="split wide">
+    <div class="split-controls">
+      <div class="field"><label for="cb-type">Page type</label><div class="select"><select id="cb-type">
+@@TYPE_OPTIONS@@
+      </select></div></div>
+      <div class="field"><label for="cb-title">Title</label><input type="text" id="cb-title" value="Quarterly report" autocomplete="off"></div>
+    </div>
+    <div class="split-output">
+      <div class="label-row"><p class="spaced-label">Commands</p><button type="button" class="btn btn-text btn-sm" data-copy="#cb-out">Copy</button></div>
+      <pre><code id="cb-out"></code></pre>
+    </div>
+  </div>
+
+  <h3>Front matter</h3>
+  <p>An HTML comment at the very top of the source, with one <code>key: value</code> per line. Indent a line to continue the value.</p>
+  <div class="table-wrap wide">
+    <table class="wrap-cells">
+      <thead><tr><th scope="col">Key</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>title</code></td><td>required</td><td>The page title, used for <code>&lt;title&gt;</code> and the <code>h1</code></td></tr>
+        <tr><td><code>lede</code></td><td>none</td><td>The italic intro under the title. Inline HTML is allowed</td></tr>
+        <tr><td><code>meta</code></td><td>none</td><td>Facts after the date on the meta line, separated with <code> · </code></td></tr>
+        <tr><td><code>date</code></td><td><code>today</code></td><td><code>YYYY-MM-DD</code>, <code>today</code> or <code>none</code>. Shown as DD/MM/YYYY</td></tr>
+        <tr><td><code>layout</code></td><td><code>column</code></td><td><code>column</code> is the centred reading column. <code>wide</code> is a left-aligned work surface for apps, dashboards and trackers</td></tr>
+        <tr><td><code>rail</code></td><td><code>auto</code></td><td>Contents rail and progress line. <code>auto</code> turns on at four or more sections, except in the wide layout</td></tr>
+        <tr><td><code>numbers</code></td><td class="nw">follows <code>rail</code></td><td>Mono section numbers above each <code>h2</code></td></tr>
+        <tr><td><code>footer</code></td><td class="nw">follows <code>rail</code></td><td>The “Back to top” footer</td></tr>
+        <tr><td><code>modules</code></td><td><code>auto</code></td><td>CSS modules, detected from the classes used. Write <code>+data</code> to add one, or a list to fix them</td></tr>
+        <tr><td><code>scripts</code></td><td>detected</td><td>Extra component scripts to force in, such as <code>+tokens</code></td></tr>
+        <tr><td><code>lang</code></td><td><code>en</code></td><td>The page language</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>What the builder does</h3>
+  <p>It writes the masthead from the front matter, numbers each section and gives it an id, builds the contents rail and footer, and expands <code>&#123;&#123;icon:name&#125;&#125;</code> to an inline icon. It includes only the CSS, scripts and icons the page uses, and lifts any page <code>&lt;style&gt;</code> and <code>&lt;script&gt;</code> into the right places. Then it checks the page and warns about raw colours, missing labels, duplicate ids and placeholder text.</p>
+  <figure class="wide">
+    <div class="mermaid-box"><pre>flowchart LR
+  A[page.src.html] --> B[build.py]
+  S[assets and components] --> B
+  B --> C{Warnings?}
+  C -- Yes --> D[Fix the source]
+  D --> B
+  C -- No --> E([page.html])</pre></div>
+    <figcaption>How a page gets built: the builder reads the source and the system, and repeats until the page builds without warnings.</figcaption>
+  </figure>
+
+  <h3>Builder reference</h3>
+  <pre><code>build.py new PAGE.src.html --type TYPE --title "Title" [--force]
+build.py PAGE.src.html [-o OUT.html] [--no-prune]
+build.py types
+build.py list [core|longform|tools|data|diagrams|icons]
+build.py snippet NAME [NAME ...]
+build.py export [-o FILE]       # the whole system as one markdown file</code></pre>
+
+  <h3>Page types</h3>
+  <div class="table-wrap wide">
+    <table class="wrap-cells">
+      <thead><tr><th scope="col">Type</th><th scope="col">For</th><th scope="col">Typical components</th></tr></thead>
+      <tbody>
+        <tr><td><code>note</code></td><td>Note, memo, letter</td><td>Sections, lists, callouts</td></tr>
+        <tr><td><code>report</code></td><td>Essay, article, report, plan</td><td>Pull quote, sidenotes, footnotes, figures, timeline, tables</td></tr>
+        <tr><td><code>docs</code></td><td>Documentation, guide</td><td>Steps, code tabs, diff, callouts, comparison table, disclosure</td></tr>
+        <tr><td><code>tool</code></td><td>Calculator, converter, checker</td><td>Split view, form controls, big number, signal results</td></tr>
+        <tr><td><code>app</code></td><td>Small app or tool, in the wide layout</td><td>App shell, segmented control, side filters, board, compact table, dialog</td></tr>
+        <tr><td><code>dashboard</code></td><td>Metrics and tracking, in the wide layout</td><td>Stat tiles, sparklines, line chart, heatmap band, calendar, compact table</td></tr>
+        <tr><td><code>form</code></td><td>Form or wizard</td><td>Step indicator, fields with inline errors, selectable cards, review rows</td></tr>
+        <tr><td><code>diagram</code></td><td>Diagram or explainer</td><td>Mermaid diagram, steps, callouts</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>A page needs only what its content calls for. No page needs every component.</p>
+
+  <h3>Changing the system</h3>
+  <p>Edit the files under <code>assets/</code>, <code>components/</code> and <code>templates/</code>, or <code>rules.md</code>, and never a built page. Then run <code>build.py export</code> so <code>inkwell-full.md</code> matches, and rebuild your pages to pick up the change.</p>
+  <p>This guide rebuilds on every push to <code>main</code>, and the run fails on any build warning, so it also checks that the system still holds together. To preview it, run <code>python3 site/build_site.py</code> and open <code>_site/index.html</code>.</p>
+  <div class="table-wrap wide">
+    <table class="wrap-cells">
+      <thead><tr><th scope="col">Path</th><th scope="col">What it holds</th></tr></thead>
+      <tbody>
+        <tr><td><code>DESIGN.md</code></td><td>The entry point: the four steps, front matter, quick brief and page types</td></tr>
+        <tr><td><code>rules.md</code></td><td>The full rules: colour, type, layout, icons, data, motion, accessibility, writing, do and don’t</td></tr>
+        <tr><td><code>components/*.md</code></td><td>Notes and markup per module, read through <code>build.py snippet</code></td></tr>
+        <tr><td><code>templates/*.src.html</code></td><td>Page-type starters used by <code>build.py new</code></td></tr>
+        <tr><td><code>assets/</code></td><td>CSS, scripts, the icon sprite and the page skeleton. The builder reads these</td></tr>
+        <tr><td><code>build.py</code></td><td>The builder</td></tr>
+        <tr><td><code>site/</code></td><td>This guide: its page source, and the script that builds the site for GitHub Pages</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="agents">
+  <h2>For agents</h2>
+  <p>Agents follow the same four steps as people. What differs is where they read. Every file below is plain markdown at a stable address, and the brief can go straight into a system prompt, <code>CLAUDE.md</code> or <code>AGENTS.md</code>.</p>
+
+  <h3>The brief</h3>
+  <p>Paste this into the agent’s instructions. It is short on purpose: it sends the agent to <code>DESIGN.md</code>, which is short too.</p>
+  <div class="code-tabs">
+    <div class="code-bar">
+      <span class="hint">AGENTS.md</span>
+      <button type="button" class="btn btn-text btn-sm" data-copy="#brief">Copy</button>
+    </div>
+    <pre><code id="brief">## HTML pages: use Inkwell
+
+For any HTML page you make (a note, report, guide, dashboard, tool or form), use the Inkwell design system.
+
+1. Get the toolkit once, if ~/inkwell is missing:
+   git clone @@REPO@@ ~/inkwell
+   Without git: curl -LO @@BASE@@/inkwell.zip &amp;&amp; unzip inkwell.zip -d ~
+2. Read ~/inkwell/DESIGN.md before the first page. Open rules.md only for a question DESIGN.md does not settle.
+3. Scaffold from the closest page type (@@TYPE_LIST@@):
+   python3 ~/inkwell/build.py new PAGE.src.html --type TYPE --title "Title"
+4. Write content only. Run build.py list, then build.py snippet NAME for each component, and use its class names exactly. Never write &lt;head&gt;, the masthead, the contents, a footer or raw colours.
+5. Build: python3 ~/inkwell/build.py PAGE.src.html. Fix every warning, then build again.
+6. If you can render the page, check it at 390px and 1400px wide, in light and dark. Deliver the .html file.
+
+No shell? Read @@BASE@@/inkwell-full.md, which holds the whole system in one file, and follow it as closely as you can.</code></pre>
+  </div>
+
+  <h3>Files to read</h3>
+  <p>An agent that finds this page can start at <a href="llms.txt">llms.txt</a>. The page also points to it from its head, with <code>rel="help"</code>.</p>
+  <div class="table-wrap wide">
+    <table class="wrap-cells">
+      <thead><tr><th scope="col">File</th><th scope="col">What it holds</th><th scope="col">When to read it</th></tr></thead>
+      <tbody>
+        <tr><td><a href="llms.txt">llms.txt</a></td><td>An index of the files below, in the llms.txt format</td><td>First, when an agent finds the system from this site</td></tr>
+        <tr><td><a href="DESIGN.md">DESIGN.md</a></td><td>The four steps, the front matter, the quick brief and the page types</td><td>Before the first page</td></tr>
+        <tr><td><a href="rules.md">rules.md</a></td><td>The full rules, in fifteen numbered sections</td><td>For a decision <code>DESIGN.md</code> does not settle</td></tr>
+        <tr><td>@@COMPONENT_FILES@@</td><td>Notes and markup per module, as <code>build.py snippet</code> prints them</td><td>To browse components without the builder</td></tr>
+        <tr><td><a href="inkwell-full.md">inkwell-full.md</a></td><td>Everything in one file, about @@FULL_KB@@ KB, including every stylesheet and script. Also at <a href="llms-full.txt">llms-full.txt</a></td><td>With no shell to run the builder</td></tr>
+        <tr><td><a href="inkwell.zip">inkwell.zip</a></td><td>The toolkit, @@ZIP_KB@@ KB, which unzips to an <code>inkwell</code> folder</td><td>To install without git</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>The rules that never bend</h3>
+  <p>A page that is a tool may bend some rules where that helps it work. These hold for every page.</p>
+  <ul>
+    <li><strong>Content only.</strong> The builder writes the head, masthead, contents, footer, CSS and scripts.</li>
+    <li><strong>Tokens only.</strong> No hex, <code>rgb()</code> or <code>hsl()</code> in a page <code>&lt;style&gt;</code> or inline style. The build warns about them.</li>
+    <li><strong>Signal colours mean status.</strong> Danger, warning and success always sit beside a glyph or a word.</li>
+    <li><strong>Both themes, equal care.</strong> Check light and dark before delivering.</li>
+    <li><strong>No ornament.</strong> No gradients, emoji, drop caps, brand colour or shadows, except on dialogs.</li>
+    <li><strong>Honest pages.</strong> Example data says it is example data, and a demo button says what it did not do: “Delete pressed. Nothing was deleted.”</li>
+    <li><strong>Plain words.</strong> British English, short active sentences, and labels that say what happens.</li>
+  </ul>
+
+  <h3>Before delivering</h3>
+  <p class="tasks-count"><span>0</span> of 6 done</p>
+  <ul class="task-list">
+    <li><label for="chk-1"><input type="checkbox" id="chk-1"><span>The build prints no warnings</span></label></li>
+    <li><label for="chk-2"><input type="checkbox" id="chk-2"><span>Prose stays in the column, and wide content uses <code>.wide</code> or <code>layout: wide</code></span></label></li>
+    <li><label for="chk-3"><input type="checkbox" id="chk-3"><span>Every signal colour sits beside a glyph or a word</span></label></li>
+    <li><label for="chk-4"><input type="checkbox" id="chk-4"><span>Page CSS uses tokens only, and any bent rule has a comment saying why</span></label></li>
+    <li><label for="chk-5"><input type="checkbox" id="chk-5"><span>Example data is labelled as example data</span></label></li>
+    <li><label for="chk-6"><input type="checkbox" id="chk-6"><span>Checked at 390px and 1400px, in both themes, by keyboard and with reduced motion</span></label></li>
+  </ul>
+</section>
+
+<section class="section" id="type">
+  <h2>Type</h2>
+  <p>Three typefaces and four voices, each with one job. A voice never borrows another’s job.</p>
+  <dl class="specimens">
+    <div class="specimen"><dt>Content</dt><dd>Lora roman for paragraphs, list items, table cells and form values.</dd></div>
+    <div class="specimen"><dt>Commentary</dt><dd><span class="voice-commentary">Lora italic for ledes, captions, quotes and sidenotes.</span></dd></div>
+    <div class="specimen"><dt>Structure</dt><dd><span class="voice-structure">Outfit for headings, labels, buttons, tabs and legends.</span></dd></div>
+    <div class="specimen"><dt>Metadata</dt><dd><span class="mono">DM Mono for dates, counters, code and axis labels · 09/12/2026</span></dd></div>
+  </dl>
+
+  <p class="pullquote">Type does the work.</p>
+  <p>Hierarchy comes from size, weight and case before boxes, icons or colour.<span class="sn-ref" aria-hidden="true">1</span><span class="sidenote" role="note"><span class="sn-num">1</span>Headings use one weight, Outfit 600, so they differ only in size and case.</span> The root size is 18px, and 16px on phones, and everything is set in rem so the scale steps down together.</p>
+
+  <h3>Scale</h3>
+  <dl class="specimens scale">
+    <div class="specimen"><dt>h1 · 2.8rem</dt><dd><p class="h1">Quiet pages</p></dd></div>
+    <div class="specimen"><dt>h2 · 2rem</dt><dd><p class="h2">A reading column</p></dd></div>
+    <div class="specimen"><dt>h3 · 1.5rem</dt><dd><p class="h3">Hairlines and space</p></dd></div>
+    <div class="specimen"><dt>h4 · 1.25rem</dt><dd><p class="h4">One display weight</p></dd></div>
+    <div class="specimen"><dt>lede · 1.12rem</dt><dd><p class="lede">One to three italic sentences that say what the page is for.</p></dd></div>
+    <div class="specimen"><dt>body · 1rem</dt><dd><p>Lora with a line height of 1.65, in a column about seventy characters wide.</p></dd></div>
+    <div class="specimen"><dt>caption · 0.82rem</dt><dd><p class="caption">A caption is a full sentence in faint italic.</p></dd></div>
+    <div class="specimen"><dt>label · 0.72rem</dt><dd><p class="spaced-label">Spaced label</p></dd></div>
+    <div class="specimen"><dt>meta · 0.72rem</dt><dd><p class="meta">09/12/2026 · Finance · Draft</p></dd></div>
+  </dl>
+</section>
+
+<section class="section" id="colour">
+  <h2>Colour</h2>
+  <p>Every neutral is a shade of one ink on a warm pale ground. Try the theme toggle beside the date: the values below are read from the page as it is now.</p>
+
+  <h3>Neutrals</h3>
+  <ul class="swatches wide">
+    <li class="swatch"><span class="swatch-chip" style="background: var(--bg)"></span><span class="swatch-name">--bg</span><span class="swatch-hex" data-token="--bg"></span><span class="swatch-role">Page ground</span></li>
+    <li class="swatch"><span class="swatch-chip" style="background: var(--surface)"></span><span class="swatch-name">--surface</span><span class="swatch-hex" data-token="--surface"></span><span class="swatch-role">Code, callouts, panels</span></li>
+    <li class="swatch"><span class="swatch-chip" style="background: var(--ink)"></span><span class="swatch-name">--ink</span><span class="swatch-hex" data-token="--ink"></span><span class="swatch-role">Headings, focus, chart marks</span></li>
+    <li class="swatch"><span class="swatch-chip" style="background: var(--text)"></span><span class="swatch-name">--text</span><span class="swatch-hex" data-token="--text"></span><span class="swatch-role">Body copy</span></li>
+    <li class="swatch"><span class="swatch-chip" style="background: var(--muted)"></span><span class="swatch-name">--muted</span><span class="swatch-hex" data-token="--muted"></span><span class="swatch-role">Ledes, links, labels</span></li>
+    <li class="swatch"><span class="swatch-chip" style="background: var(--faint)"></span><span class="swatch-name">--faint</span><span class="swatch-hex" data-token="--faint"></span><span class="swatch-role">Repeated detail only</span></li>
+    <li class="swatch"><span class="swatch-chip" style="background: var(--rule)"></span><span class="swatch-name">--rule</span><span class="swatch-hex" data-token="--rule"></span><span class="swatch-role">Hairlines</span></li>
+    <li class="swatch"><span class="swatch-chip" style="background: var(--rule-strong)"></span><span class="swatch-name">--rule-strong</span><span class="swatch-hex" data-token="--rule-strong"></span><span class="swatch-role">Inputs, table heads</span></li>
+  </ul>
+
+  <h3>Shades of ink</h3>
+  <p>Five steps of ink in the ground, for heatmaps, density and telling chart series apart. More ink means darker in light mode and lighter in dark mode.</p>
+  <ul class="swatches wide">
+    <li class="swatch"><span class="swatch-chip" style="background: var(--shade-1)"></span><span class="swatch-name">--shade-1</span><span class="swatch-hex" data-token="--shade-1"></span><span class="swatch-role">8% ink</span></li>
+    <li class="swatch"><span class="swatch-chip" style="background: var(--shade-2)"></span><span class="swatch-name">--shade-2</span><span class="swatch-hex" data-token="--shade-2"></span><span class="swatch-role">22% ink</span></li>
+    <li class="swatch"><span class="swatch-chip" style="background: var(--shade-3)"></span><span class="swatch-name">--shade-3</span><span class="swatch-hex" data-token="--shade-3"></span><span class="swatch-role">40% ink</span></li>
+    <li class="swatch"><span class="swatch-chip" style="background: var(--shade-4)"></span><span class="swatch-name">--shade-4</span><span class="swatch-hex" data-token="--shade-4"></span><span class="swatch-role">62% ink</span></li>
+    <li class="swatch"><span class="swatch-chip" style="background: var(--shade-5)"></span><span class="swatch-name">--shade-5</span><span class="swatch-hex" data-token="--shade-5"></span><span class="swatch-role">88% ink</span></li>
+  </ul>
+
+  <h3>Signals</h3>
+  <p>Status only: errors, warnings, success, pass and fail. Always beside a glyph or a word, so the state still reads in greyscale.</p>
+  <ul class="swatches wide">
+    <li class="swatch"><span class="swatch-chip" style="background: var(--danger)"></span><span class="swatch-name">--danger</span><span class="swatch-hex" data-token="--danger"></span><span class="swatch-role"><span class="sig is-danger">{{icon:x}}Failed</span> errors, destructive actions</span></li>
+    <li class="swatch"><span class="swatch-chip" style="background: var(--warning)"></span><span class="swatch-name">--warning</span><span class="swatch-hex" data-token="--warning"></span><span class="swatch-role"><span class="sig is-warning">{{icon:alert}}Care</span> borderline values</span></li>
+    <li class="swatch"><span class="swatch-chip" style="background: var(--success)"></span><span class="swatch-name">--success</span><span class="swatch-hex" data-token="--success"></span><span class="swatch-role"><span class="sig is-success">{{icon:check}}Passed</span> saved, good changes</span></li>
+  </ul>
+
+  <h3>Categorical colours</h3>
+  <p>Identity for groups in data, and only when greyscale cannot tell them apart: networks, scatter plots, maps and many series. Hand them out in this order and never cycle them.</p>
+  <ul class="swatches wide">
+    <li class="swatch"><span class="swatch-chip" style="background: var(--cat-1)"></span><span class="swatch-name">--cat-1</span><span class="swatch-hex" data-token="--cat-1"></span><span class="swatch-role">Blue-black</span></li>
+    <li class="swatch"><span class="swatch-chip" style="background: var(--cat-2)"></span><span class="swatch-name">--cat-2</span><span class="swatch-hex" data-token="--cat-2"></span><span class="swatch-role">Rose</span></li>
+    <li class="swatch"><span class="swatch-chip" style="background: var(--cat-3)"></span><span class="swatch-name">--cat-3</span><span class="swatch-hex" data-token="--cat-3"></span><span class="swatch-role">Mustard</span></li>
+    <li class="swatch"><span class="swatch-chip" style="background: var(--cat-4)"></span><span class="swatch-name">--cat-4</span><span class="swatch-hex" data-token="--cat-4"></span><span class="swatch-role">Verdigris</span></li>
+    <li class="swatch"><span class="swatch-chip" style="background: var(--cat-5)"></span><span class="swatch-name">--cat-5</span><span class="swatch-hex" data-token="--cat-5"></span><span class="swatch-role">Sienna</span></li>
+    <li class="swatch"><span class="swatch-chip" style="background: var(--cat-6)"></span><span class="swatch-name">--cat-6</span><span class="swatch-hex" data-token="--cat-6"></span><span class="swatch-role">Violet</span></li>
+    <li class="swatch"><span class="swatch-chip" style="background: var(--cat-7)"></span><span class="swatch-name">--cat-7</span><span class="swatch-hex" data-token="--cat-7"></span><span class="swatch-role">Moss</span></li>
+    <li class="swatch"><span class="swatch-chip" style="background: var(--cat-8)"></span><span class="swatch-name">--cat-8</span><span class="swatch-hex" data-token="--cat-8"></span><span class="swatch-role">Plum</span></li>
+  </ul>
+</section>
+
+<section class="section" id="components">
+  <h2>Components</h2>
+  <p>A live specimen of the components most pages use. Each label names the snippet that prints its markup. The figures here are example data, and no button sends or saves anything.</p>
+
+  <h3>Actions</h3>
+  <p class="demo"><span class="spaced-label">Buttons</span><span class="mono">snippet buttons</span></p>
+  <div class="btn-row">
+    <button type="button" class="btn btn-primary" data-toast="Save pressed. Nothing was saved.">Save draft</button>
+    <button type="button" class="btn btn-secondary" data-toast="Copy pressed. Nothing was copied.">{{icon:link}}Copy link</button>
+    <button type="button" class="btn btn-text" data-toast="Cancel pressed.">Cancel</button>
+    <button type="button" class="btn btn-danger-outline" data-toast="Delete pressed. Nothing was deleted.">{{icon:trash}}Delete draft</button>
+    <button type="button" class="icon-btn" aria-label="Download" data-toast="Download pressed. Nothing was downloaded.">{{icon:download}}</button>
+  </div>
+
+  <p class="demo"><span class="spaced-label">Dialog</span><span class="mono">snippet dialog</span></p>
+  <button type="button" class="btn btn-secondary" data-dialog="discard">Discard draft</button>
+  <dialog id="discard" aria-labelledby="discard-h">
+    <form method="dialog">
+      <h3 id="discard-h">Discard changes?</h3>
+      <p>Your edits have not been saved. Discarding them cannot be undone.</p>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-secondary" value="cancel">Keep editing</button>
+        <button type="submit" class="btn btn-danger" value="confirm">Discard</button>
+      </div>
+    </form>
+  </dialog>
+
+  <p class="demo"><span class="spaced-label">Form with inline errors</span><span class="mono">snippet form field-errors</span></p>
+  <form class="form" novalidate data-validate>
+    <div class="field">
+      <label for="demo-email">Email</label>
+      <input type="email" id="demo-email" required aria-describedby="err-demo-email" placeholder="ada@example.com" autocomplete="email">
+      <p class="field-error" id="err-demo-email" hidden>{{icon:x}}Enter an email address, like ada@example.com.</p>
+    </div>
+    <label class="choice" for="demo-agree"><input type="checkbox" id="demo-agree" required aria-describedby="err-demo-agree"><span>I understand nothing is sent</span></label>
+    <p class="field-error" id="err-demo-agree" hidden>{{icon:x}}Tick this box to continue.</p>
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary">Check form</button>
+      <button type="reset" class="btn btn-secondary">Reset</button>
+      <p class="form-status" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+
+  <h3>Status</h3>
+  <p class="demo"><span class="spaced-label">Chips</span><span class="mono">snippet chips signal-chips</span></p>
+  <div class="chips">
+    <span class="chip">Draft</span><span class="chip is-review">In review</span>
+    <span class="chip is-live">Published</span><span class="chip is-archived">Archived</span>
+  </div>
+  <div class="chips">
+    <span class="chip is-pass">{{icon:check}}Passing</span>
+    <span class="chip is-flaky">{{icon:alert}}Flaky</span>
+    <span class="chip is-fail">{{icon:x}}Failing</span>
+  </div>
+
+  <p class="demo"><span class="spaced-label">Alerts</span><span class="mono">snippet alerts</span></p>
+  <div class="alerts">
+    <div class="alert" role="status">{{icon:info}}<div><p class="alert-title">New version available</p><p>Reload to get it. This is an example alert.</p></div>
+      <button type="button" class="icon-btn ghost" data-dismiss aria-label="Dismiss">{{icon:x}}</button></div>
+    <div class="alert is-success" role="status">{{icon:check}}<div><p class="alert-title">Changes saved</p><p>Your draft was saved a moment ago.</p></div></div>
+    <div class="alert is-warning" role="status">{{icon:alert}}<div><p class="alert-title">Storage almost full</p><p>48 of 64 GB used.</p></div></div>
+    <!-- Specimen: role="status" so the example is not announced on load. A real danger alert uses role="alert". -->
+    <div class="alert is-danger" role="status">{{icon:x}}<div><p class="alert-title">Couldn’t publish</p><p>The page has no title. Add one, then try again.</p></div></div>
+  </div>
+
+  <p class="demo"><span class="spaced-label">Progress and meter</span><span class="mono">snippet progress meter</span></p>
+  <div class="gauges">
+    <div class="gauge">
+      <div class="top"><label for="demo-up">Uploading draft.pdf</label><span class="val">62%</span></div>
+      <progress id="demo-up" max="100" value="62">62%</progress>
+    </div>
+    <div class="gauge">
+      <div class="top"><label for="demo-disk">Storage used</label><span class="val">48 of 64 GB</span></div>
+      <meter id="demo-disk" min="0" max="64" low="40" high="56" optimum="10" value="48">48 GB</meter>
+    </div>
+  </div>
+
+  <h3>Content</h3>
+  <p class="demo"><span class="spaced-label">Callouts</span><span class="mono">snippet callouts</span></p>
+  <div class="callouts">
+    <div class="callout"><span class="callout-label">Note</span><p>Every colour on this page comes from the tokens in the Colour section.</p></div>
+    <div class="callout is-warning"><span class="callout-label">Warning</span><p>Nothing on this page is sent anywhere. The buttons and the form only show what they would do.</p></div>
+  </div>
+
+  <p class="demo"><span class="spaced-label">Blockquote</span><span class="mono">snippet blockquote</span></p>
+  <blockquote>
+    <p>Have nothing in your houses that you do not know to be useful, or believe to be beautiful.</p>
+    <footer>William Morris, <cite>The Beauty of Life</cite>, 1880</footer>
+  </blockquote>
+
+  <p class="demo"><span class="spaced-label">Diff</span><span class="mono">snippet diff</span></p>
+  <div class="diff">
+    <div class="diff-head"><span>page.src.html</span><span><span class="add-n">+1</span> <span class="del-n">−1</span></span></div>
+    <pre><code><span class="dl"> .tag {</span><span class="dl del">-  color: #6a6a6a;</span><span class="dl add">+  color: var(--muted);</span><span class="dl"> }</span></code></pre>
+  </div>
+  <p class="caption">The build warns about the raw colour in the removed line, and accepts the token that replaces it.</p>
+
+  <p class="demo"><span class="spaced-label">Timeline</span><span class="mono">snippet timeline</span></p>
+  <ol class="timeline">
+    <li><time datetime="2026-12-09">09/12/2026</time><div><p class="tl-title">A guide on GitHub Pages</p><p class="tl-body">This page, rebuilt from the repository on every push, with the system published as markdown for agents.</p></div></li>
+    <li><time datetime="2026-11-24">24/11/2026</time><div><p class="tl-title">Rules that bend</p><p class="tl-body">The wide layout for apps and dashboards, and eight categorical colours for data that greyscale cannot separate.</p></div></li>
+    <li><time datetime="2026-11-24">24/11/2026</time><div><p class="tl-title">First version</p><p class="tl-body">The rules, the components and the builder.</p></div></li>
+  </ol>
+
+  <h3>Data</h3>
+  <p class="demo"><span class="spaced-label">Stat tiles</span><span class="mono">snippet stat-tiles</span></p>
+  <div class="stats wide">
+    <div class="stat">
+      <p class="spaced-label">Pages built</p>
+      <p class="stat-value">120</p>
+      <p class="stat-delta is-good"><span aria-hidden="true">▲</span> 58% <span class="vs">vs last year</span></p>
+      <svg class="spark" data-spark="6,8,7,10,9,12,11,13,12,15,17" aria-hidden="true"></svg>
+    </div>
+    <div class="stat">
+      <p class="spaced-label">Median size</p>
+      <p class="stat-value">43 KB</p>
+      <p class="stat-delta is-good"><span aria-hidden="true">▼</span> 4 KB <span class="vs">vs last year</span></p>
+      <svg class="spark" data-spark="49,48,47,47,46,45,45,44,44,43,43" aria-hidden="true"></svg>
+    </div>
+    <div class="stat">
+      <p class="spaced-label">Warnings per build</p>
+      <p class="stat-value">1.6</p>
+      <p class="stat-delta is-bad"><span aria-hidden="true">▲</span> 0.3 <span class="vs">vs last year</span></p>
+      <svg class="spark" data-spark="1.1,1.2,1,1.3,1.2,1.4,1.3,1.5,1.4,1.5,1.6" aria-hidden="true"></svg>
+    </div>
+  </div>
+  <p class="caption">Example data for an imaginary team’s pages, January to November.</p>
+
+  <p class="demo"><span class="spaced-label">Line chart</span><span class="mono">snippet line-chart</span></p>
+  <figure class="wide">
+    <div class="chart" id="builtChart" role="img" aria-label="Line chart: pages built per month rose from 6 in January to 17 in November, ahead of last year every month. Example data."></div>
+    <figcaption><span>Pages built per month. Example data.</span><span class="legend"><span class="key"></span>This year<span class="key prev"></span>Last year</span></figcaption>
+  </figure>
+
+  <p class="demo"><span class="spaced-label">Segmented control and bar rows</span><span class="mono">snippet segmented bar-rows</span></p>
+  <div class="segmented" role="group" aria-label="Measure" data-pressed-group data-readout="barsOut" id="barsSwitch">
+    <button type="button" aria-pressed="true" data-value="pages" data-label="Pages built, by type. Example data.">Pages</button>
+    <button type="button" aria-pressed="false" data-value="size" data-label="Median size in KB, by type. Example data.">Size</button>
+  </div>
+  <p class="hint seg-readout" id="barsOut" aria-live="polite">Pages built, by type. Example data.</p>
+  <div class="bars" id="typeBars"></div>
+
+  <p class="demo"><span class="spaced-label">Sortable table</span><span class="mono">snippet sortable-table</span></p>
+  <div class="table-wrap">
+    <table data-sortable>
+      <caption>Pages by type, January to November. Press a heading to sort. Example data.</caption>
+      <thead><tr>
+        <th scope="col"><button type="button" data-type="text">Type</button></th>
+        <th scope="col" class="num"><button type="button" data-type="num">Pages</button></th>
+        <th scope="col" class="num"><button type="button" data-type="num">Median size</button></th>
+      </tr></thead>
+      <tbody>
+        <tr><td>report</td><td class="num">31</td><td class="num">44 KB</td></tr>
+        <tr><td>docs</td><td class="num">26</td><td class="num">52 KB</td></tr>
+        <tr><td>note</td><td class="num">22</td><td class="num">28 KB</td></tr>
+        <tr><td>dashboard</td><td class="num">14</td><td class="num">61 KB</td></tr>
+        <tr><td>tool</td><td class="num">10</td><td class="num">39 KB</td></tr>
+        <tr><td>app</td><td class="num">8</td><td class="num">57 KB</td></tr>
+        <tr><td>form</td><td class="num">6</td><td class="num">41 KB</td></tr>
+        <tr><td>diagram</td><td class="num">3</td><td class="num">33 KB</td></tr>
+      </tbody>
+      <tfoot><tr><th scope="row">All pages</th><td class="num">120</td><td class="num">43 KB</td></tr></tfoot>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="catalogue">
+  <h2>Catalogue</h2>
+  <p>All @@COMPONENT_COUNT@@ components, read from the same files as <code>build.py list</code>. Search by name, module or purpose, then run <code>build.py snippet NAME</code> for the markup.</p>
+  <div class="table-tools">
+    <div class="search">{{icon:search}}<label for="q" class="vh">Search components</label>
+      <input type="search" id="q" placeholder="Search components" autocomplete="off"
+             data-filter="compTable" data-count="compCount" data-empty="compEmpty" data-noun="components"></div>
+    <span class="hint" id="compCount"></span>
+  </div>
+  <div class="table-scroll wide">
+    <table class="table-compact" id="compTable">
+      <thead><tr><th scope="col">Name</th><th scope="col">Module</th><th scope="col">What it is</th></tr></thead>
+      <tbody>
+@@COMPONENT_ROWS@@
+      </tbody>
+    </table>
+    <div class="empty" id="compEmpty" hidden>
+      <span class="empty-icon">{{icon:search}}</span>
+      <p class="empty-title">No components match “<span data-query></span>”</p>
+      <p>Try a shorter word, or clear the search.</p>
+      <button type="button" class="btn btn-secondary btn-sm" data-clear>Clear search</button>
+    </div>
+  </div>
+
+  <h3>Icons</h3>
+  <p>@@ICON_COUNT@@ line icons, for scanning only and never decoration. Write <code>&#123;&#123;icon:name&#125;&#125;</code> in a page source and the builder includes just the icons it uses. An icon-only button needs an <code>aria-label</code>.</p>
+  <ul class="icon-grid wide">
+@@ICON_GRID@@
+  </ul>
+</section>
+
+<section class="section" id="rules">
+  <h2>Rules</h2>
+  <p>The rules serve reading. Most pages need only the quick brief in <a href="DESIGN.md">DESIGN.md</a>, and <a href="rules.md">rules.md</a> has the detail for any decision it does not settle.</p>
+  <div class="table-wrap wide">
+    <table class="wrap-cells">
+      <thead><tr><th scope="col">Do</th><th scope="col">Don’t</th></tr></thead>
+      <tbody>
+        <tr><td>Use one ink at varying strengths</td><td>Add an accent colour, gradients or brand hues</td></tr>
+        <tr><td>Use signal colours for status, with a glyph or word</td><td>Colour links, headings, icons or decoration</td></tr>
+        <tr><td>Separate with hairlines and whitespace</td><td>Wrap everything in cards with shadows</td></tr>
+        <tr><td>Keep prose in the 36rem column</td><td>Stretch text to fill wide screens</td></tr>
+        <tr><td>Give apps, dashboards and trackers <code>layout: wide</code></td><td>Squeeze a tool into the reading column</td></tr>
+        <tr><td>Use Outfit 600 for every heading</td><td>Mix heading weights or set headings in the serif</td></tr>
+        <tr><td>Show state with fill, hatching, dashes and glyphs</td><td>Rely on red and green alone</td></tr>
+        <tr><td>Give dark mode the same care as light</td><td>Invert colours, or use pure black and white</td></tr>
+        <tr><td>Write labels that say what happens</td><td>Use “Submit”, “OK” or “Click here”</td></tr>
+        <tr><td>Label example data</td><td>Present invented figures as real</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Bending the rules</h3>
+  <p>A page that is a tool rather than a document may bend some rules where that makes it work better. Bend the fewest that solve the problem, and say why in a comment beside the change.</p>
+  <div class="paths wide">
+    <div class="path">
+      <p class="spaced-label">May bend</p>
+      <ul>
+        <li><strong>Width and density.</strong> <code>layout: wide</code> for apps, dashboards and trackers.</li>
+        <li><strong>Colour for identity.</strong> The categorical colours, when greyscale cannot tell groups apart.</li>
+        <li><strong>Component sizes.</strong> A page <code>&lt;style&gt;</code> may change size, spacing and layout, using tokens only.</li>
+      </ul>
+    </div>
+    <div class="path">
+      <p class="spaced-label">Never bends</p>
+      <ul>
+        <li>Tokens only, with no raw colours.</li>
+        <li>Three typefaces, and four voices with one job each.</li>
+        <li>Signal colours for status, beside a glyph or word.</li>
+        <li>Both themes, no ornament, accessibility and the writing rules.</li>
+      </ul>
+    </div>
+  </div>
+  <pre><code class="language-css">/* Graph: categorical colours, because six sections overlap in a network */
+.node { fill: var(--cat-1); }</code></pre>
+</section>
+
+<section class="section" id="questions">
+  <h2>Questions</h2>
+  <div class="faq">
+    <details name="faq" open><summary>Does it need a framework or a build pipeline?</summary><p>No. <code>build.py</code> uses only the Python standard library, and each page it builds is one HTML file that you can open, send or publish as it is.</p></details>
+    <details name="faq"><summary>Can I use it without the builder?</summary><p>You can read <a href="inkwell-full.md">inkwell-full.md</a>, which holds every stylesheet and script, and follow it by hand. The builder is the better path: it includes only what a page uses, and it warns about mistakes.</p></details>
+    <details name="faq"><summary>What does a page save?</summary><p>Only the reader’s theme choice, in <code>localStorage</code>, when they pick Light or Dark. Every access is wrapped, so a page still works where storage is blocked.</p></details>
+    <details name="faq"><summary>How does the theme work inside Claude?</summary><p>Auto, the default, follows the <code>data-theme</code> attribute when Claude sets it on the page, and the system setting otherwise. Light and Dark override it, and the page keeps tracking Claude’s changes.</p></details>
+    <details name="faq"><summary>How is this page made?</summary><p><code>site/build_site.py</code> fills in the catalogue, icons and page types from the system’s own files, then builds <code>site/index.src.html</code> with <code>build.py</code>. GitHub Actions runs it on every push to <code>main</code>, and the run fails on any build warning.</p></details>
+  </div>
+</section>
+
+<script>
+  /* Colour: read each swatch's value from the live theme */
+  const readTokens = () => $$('[data-token]').forEach(el => { el.textContent = tokenHex(el.dataset.token); });
+  readTokens();
+  themeListeners.push(readTokens);
+
+  /* Command builder */
+  const SNIPPETS = {
+    note: 'section lists callouts',
+    report: 'pull-quote sidenotes footnotes figure timeline table',
+    docs: 'steps code-tabs diff callouts comparison-table disclosure',
+    tool: 'split-view form big-number signal-chips',
+    app: 'wide-layout app-shell segmented search-table dialog',
+    dashboard: 'wide-layout stat-tiles sparklines line-chart heatmap search-table',
+    form: 'step-indicator form field-errors selectable-cards specimen-rows',
+    diagram: 'mermaid steps callouts'
+  };
+  const makeCommands = () => {
+    const type = $('#cb-type').value;
+    const title = $('#cb-title').value.trim() || 'Untitled page';
+    const file = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'page';
+    const quoted = title.replace(/(["\\$`])/g, '\\$1');
+    $('#cb-out').textContent =
+      `python3 ~/inkwell/build.py new ${file}.src.html --type ${type} --title "${quoted}"\n` +
+      `python3 ~/inkwell/build.py snippet ${SNIPPETS[type] || 'section'}\n` +
+      `python3 ~/inkwell/build.py ${file}.src.html`;
+  };
+  ['input', 'change'].forEach(ev => $$('#cb-type, #cb-title').forEach(el => el.addEventListener(ev, makeCommands)));
+  makeCommands();
+
+  /* Dialog */
+  $('#discard').addEventListener('close', e => toast(e.target.returnValue === 'confirm' ? 'Discard pressed. Nothing was discarded.' : 'Still editing'));
+
+  /* Line chart: example data */
+  redrawers.push(lineChart($('#builtChart'), {
+    labels: MONTHS,
+    max: 20,
+    ticks: [0, 5, 10, 15, 20],
+    series: [
+      { name: 'This year', cls: 'now', values: [6, 8, 7, 10, 9, 12, 11, 13, 12, 15, 17] },
+      { name: 'Last year', cls: 'prev', values: [4, 5, 5, 6, 7, 6, 8, 7, 9, 10, 9, 11] }
+    ]
+  }));
+
+  /* Bar rows: example data, switched by the segmented control. Rows stay in place so the widths ease. */
+  const BY_TYPE = [['report', 31, 44], ['docs', 26, 52], ['note', 22, 28], ['dashboard', 14, 61],
+                   ['tool', 10, 39], ['app', 8, 57], ['form', 6, 41], ['diagram', 3, 33]];
+  $('#typeBars').innerHTML = BY_TYPE.map(([t]) =>
+    `<div class="bar-row"><span class="tag">${t}</span><span class="track"><span></span></span><span class="val"></span></div>`).join('');
+  const drawBars = measure => {
+    const k = measure === 'size' ? 2 : 1;
+    const max = Math.max(...BY_TYPE.map(r => r[k]));
+    $$('#typeBars .bar-row').forEach((row, i) => {
+      const v = BY_TYPE[i][k];
+      $('.track span', row).style.setProperty('--w', `${(v / max * 100).toFixed(1)}%`);
+      $('.val', row).textContent = k === 2 ? `${v} KB` : String(v);
+    });
+  };
+  $('#barsSwitch').addEventListener('change', e => drawBars(e.detail));
+  drawBars('pages');
+</script>
