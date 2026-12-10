@@ -5,7 +5,7 @@
 
 Writes into the output folder:
     index.html        the guide, built from site/index.src.html by build.py
-    llms.txt          an index of the system for agents (llmstxt.org)
+    llms.txt          an index of the published files (llmstxt.org)
     DESIGN.md, rules.md, components/*.md
                       the system as plain markdown, at stable addresses
     inkwell-full.md   the whole system in one file (build.py export), also as llms-full.txt
@@ -31,8 +31,8 @@ import build  # noqa: E402  (the Inkwell builder, one folder up)
 
 DEFAULT_REPO = "https://github.com/nk412/inkwell"
 TOOLKIT = ["build.py", "DESIGN.md", "rules.md", "assets", "components", "templates"]
-DESCRIPTION = ("Inkwell is a calm, editorial design system for self-contained HTML pages, with a builder "
-               "that writes the CSS, scripts and page chrome. A guide for developers and agents.")
+DESCRIPTION = ("Inkwell is a design system for single-file HTML pages, with a Python builder that adds "
+               "the CSS, scripts and page chrome.")
 
 
 def pages_url(repo_url):
@@ -86,15 +86,15 @@ def llms_txt(base, repo, full_kb):
     types = ", ".join(build.TYPES)
     return f"""# Inkwell
 
-> A calm, editorial design system for self-contained HTML pages: one ink on a pale ground, Lora for reading, Outfit for structure, DM Mono for metadata, and colour only for status. A builder (build.py, Python 3.8+, no dependencies) writes all CSS, scripts, icons and page chrome, so an agent writes only content.
+> A design system for single-file HTML pages: one ink on a pale ground, Lora for reading, Outfit for structure, DM Mono for metadata, and colour only for status. A builder (build.py, Python 3.8+, no dependencies) adds all CSS, scripts, icons and page chrome, so a page source holds only content. A built page is one self-contained HTML file, which can be published as a Claude artifact.
 
 To make a page: get the toolkit, scaffold with `python3 ~/inkwell/build.py new PAGE.src.html --type TYPE --title "Title"`, write sections and components using the markup from `build.py snippet NAME`, build with `python3 ~/inkwell/build.py PAGE.src.html`, fix every warning, then check the page at 390px and 1400px in light and dark. Page types: {types}.
 
 ## Start here
 
-- [DESIGN.md]({base}/DESIGN.md): the entry point. Short on purpose. Read it before the first page.
+- [DESIGN.md]({base}/DESIGN.md): the entry point, with the steps, the front matter and a short version of the rules. Read it before the first page.
 - [Toolkit]({base}/inkwell.zip): build.py, assets, components and templates. Unzip to your home folder to get ~/inkwell, or `git clone {repo} ~/inkwell`.
-- [Guide]({base}/): this system's own guide and live specimen, built with Inkwell.
+- [Guide]({base}/): the guide and component specimen, built with Inkwell.
 
 ## Reference
 
@@ -103,7 +103,7 @@ To make a page: get the toolkit, scaffold with `python3 ~/inkwell/build.py new P
 
 ## Optional
 
-- [inkwell-full.md]({base}/inkwell-full.md): the whole system in one file, about {full_kb} KB, including every stylesheet and script. For agents that cannot run Python.
+- [inkwell-full.md]({base}/inkwell-full.md): the whole system in one file, about {full_kb} KB, including every stylesheet and script. For use without Python.
 - [llms-full.txt]({base}/llms-full.txt): the same file under the llms.txt name.
 """
 
@@ -169,7 +169,7 @@ def build_site(out, base, repo):
     page = (out / "index.html").read_text(encoding="utf-8")
     head_extra = (f'<meta name="description" content="{html.escape(DESCRIPTION)}">\n'
                   '<link rel="alternate" type="text/markdown" href="inkwell-full.md" title="Inkwell as one markdown file">\n'
-                  '<link rel="help" href="llms.txt" title="Inkwell for agents (llms.txt)">\n')
+                  '<link rel="help" href="llms.txt" title="Inkwell file index (llms.txt)">\n')
     page = page.replace("</title>\n", "</title>\n" + head_extra, 1)
     (out / "index.html").write_text(page, encoding="utf-8")
 
