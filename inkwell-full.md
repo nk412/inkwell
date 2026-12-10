@@ -9,7 +9,7 @@ Guide, with a live specimen: https://nk412.com/inkwell/ (index of the published 
 
 ---
 
-## For Claude: how to make a page
+## How to make a page
 
 The toolkit lives in the folder that holds this file (normally `~/inkwell`). The commands below assume that location; use the real path if it differs.
 
