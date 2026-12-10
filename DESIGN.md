@@ -5,7 +5,7 @@ A calm, editorial style for self-contained HTML pages. One ink on a pale ground,
 This file is the entry point. It is short on purpose: read it, then use the builder. The builder supplies all CSS, scripts, icons and page chrome, so never write or copy them by hand.
 
 Live specimen of every component: https://claude.ai/artifact/4GktYTSLJWj6YFDHRDUeUv
-Guide for developers and agents, with a live specimen: https://nk412.github.io/inkwell/ (agents: start at https://nk412.github.io/inkwell/llms.txt)
+Guide, with a live specimen: https://nk412.com/inkwell/ (index of the published files: https://nk412.com/inkwell/llms.txt)
 
 ---
 
